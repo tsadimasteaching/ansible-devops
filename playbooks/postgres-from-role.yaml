@@ -1,24 +1,15 @@
 ---
-# PostgreSQL με το role geerlingguy.postgresql (ansible-galaxy install geerlingguy.postgresql)
+# PostgreSQL με το role geerlingguy.postgresql
+#   ansible-galaxy install -r requirements.yml
 #   ansible-playbook -l dbserver-vm playbooks/postgres-from-role.yaml
+#
+# Το role ρυθμίζεται μόνο μέσα από τις μεταβλητές του (postgresql_*, δες το README του role).
+# Το task μετά το role ειδοποιεί τον handler "restart postgresql" του ίδιου του role.
 # postgres_conf_dir και db_allowed_cidr: group_vars/dbservers.yaml
-- hosts: dbservers
-  roles:
-    - role: geerlingguy.postgresql
-      become: yes
-  tasks:
-    - name: change listen_addresses to '*'
-      lineinfile:
-        dest: "{{ postgres_conf_dir }}/postgresql.conf"
-        regexp: "^#listen_addresses"
-        line: "listen_addresses = '*'"
-        state: present
-        backup: yes
-      become: yes
-      notify:
-        - restart postgresql
-  tags:
-    - postgres
+- name: PostgreSQL with the geerlingguy.postgresql role
+  hosts: dbservers
+  become: true
+
   vars:
     postgresql_databases:
       - name: "{{ db.name }}"
@@ -27,11 +18,22 @@
       - name: "{{ db.user }}"
         password: "{{ db.password }}"
     postgresql_locales:
-      - 'en_US.UTF-8'
+      - en_US.UTF-8
     postgresql_hba_entries:
       - { type: local, database: all, user: postgres, auth_method: peer }
       - { type: local, database: all, user: all, auth_method: peer }
-      - { type: host, database: all, user: all, address: '127.0.0.1/32', auth_method: md5 }
+      - { type: host, database: all, user: all, address: "127.0.0.1/32", auth_method: md5 }
       - { type: host, database: all, user: all, address: "{{ db_allowed_cidr }}", auth_method: md5 }
-      - { type: host, database: all, user: all, address: '::1/128', auth_method: md5 }
+      - { type: host, database: all, user: all, address: "::1/128", auth_method: md5 }
 
+  roles:
+    - role: geerlingguy.postgresql
+
+  tasks:
+    - name: Listen on all network interfaces
+      ansible.builtin.lineinfile:
+        path: "{{ postgres_conf_dir }}/postgresql.conf"
+        regexp: "^#?listen_addresses"
+        line: "listen_addresses = '*'"
+        backup: true
+      notify: restart postgresql

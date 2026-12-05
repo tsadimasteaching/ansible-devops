@@ -260,7 +260,7 @@ Prints, as JSON, the **final** variables of the host after merging `hosts.yaml`,
         ...
     },
     "app_port": 8080,
-    "app_dir": "{{ ansible_user_dir }}/spring",
+    "app_dir": "{{ ansible_facts['user_dir'] }}/spring",
     "spring_branch": "api",
     "db": { "name": "appdb", "user": "appuser", ... },   <-- group_vars/all.yaml
     "db_host": "localhost",                              <-- host_vars/devops-1.yaml
@@ -272,7 +272,7 @@ What to look for:
 * a variable that is **missing**: the playbook will fail with `'...' is undefined`
 * a variable with an **unexpected value**, e.g. which file "won". Here `db_host` is `dbserver` in `group_vars/appservers.yaml`, but `localhost` for `devops-1` because `host_vars` has higher precedence.
 * a **dictionary** in `host_vars` **replaces** the whole dictionary with the same name from `group_vars`, it is not merged. That is why `app_env` is built from simple variables (`db_host`, `app_port`, `db.*`) and the `host_vars` files only change those.
-* Jinja expressions (`{{ ... }}`) are shown **unrendered**. They are evaluated only when a play runs, and the ones that use facts (e.g. `ansible_user_dir`, `ansible_facts`) need a connection to the host.
+* Jinja expressions (`{{ ... }}`) are shown **unrendered**. They are evaluated only when a play runs, and the ones that use facts (e.g. `ansible_facts['user_dir']`) need a connection to the host.
 
 ### Other useful commands
 * tree of groups and hosts (which host belongs to which group)
@@ -293,8 +293,8 @@ ansible-inventory --list --yaml
 ansible devops-1 -m debug -a "var=app_env"
 ansible appservers -m debug -a "var=app_env"   # for every host of the group
 ```
-Ad-hoc commands do **not** gather facts, so variables that depend on facts show an error, e.g. `spring_service` uses `app_dir`, which uses `ansible_user_dir`:
-`"workingdir": "<< error 1 - 'ansible_user_dir' is undefined >>/spring"`.
+Ad-hoc commands do **not** gather facts, so variables that depend on facts show an error, e.g. `spring_service` uses `app_dir`, which uses `ansible_facts['user_dir']`:
+`"workingdir": "<< error 1 - object of type 'dict' has no attribute 'user_dir' >>/spring"`.
 For those, use a playbook (facts are gathered by default), e.g. `ansible-playbook -l appserver-vm playbooks/hostvars_and_facts.yml`.
 * which hosts a playbook will run on (respecting `hosts:` and `-l`), without running it
 ```bash
@@ -602,7 +602,7 @@ The project lists what it needs, roles **and** collections, in [requirements.yml
 ```yaml
 roles:
   - name: geerlingguy.postgresql
-    version: "4.0.0"
+    version: "4.3.0"
 collections:
   - name: community.postgresql
     version: ">=4.0.0"

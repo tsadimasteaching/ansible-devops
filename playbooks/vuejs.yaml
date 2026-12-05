@@ -13,7 +13,7 @@
 
   vars:
     # εδώ εγκαθιστά το node το nvm
-    node_bin_dir: "{{ ansible_user_dir }}/.nvm/versions/node/v{{ node_version }}/bin"
+    node_bin_dir: "{{ ansible_facts['user_dir'] }}/.nvm/versions/node/v{{ node_version }}/bin"
 
   pre_tasks:
     - name: Install nginx and git
@@ -32,7 +32,7 @@
         curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v{{ nvm_version }}/install.sh | bash
       args:
         executable: /bin/bash
-        creates: "{{ ansible_user_dir }}/.nvm/nvm.sh"
+        creates: "{{ ansible_facts['user_dir'] }}/.nvm/nvm.sh"
 
     - name: Install node {{ node_version }}
       ansible.builtin.shell: source ~/.nvm/nvm.sh && nvm install {{ node_version }}
@@ -74,7 +74,7 @@
       args:
         chdir: "{{ frontend_dir }}"
       environment:
-        PATH: "{{ node_bin_dir }}:{{ ansible_env.PATH }}"
+        PATH: "{{ node_bin_dir }}:{{ ansible_facts['env']['PATH'] }}"
       when: frontend_repo.changed or frontend_dotenv.changed or not frontend_dist.stat.exists
 
     - name: Copy dist to the nginx site directory

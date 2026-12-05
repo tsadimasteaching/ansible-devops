@@ -31,6 +31,7 @@
   # μεταβλητές που αφορούν μόνο αυτό το playbook
   vars:
     java_package: openjdk-21-jdk
+    # ίδια έκδοση με το distributionUrl του .mvn/wrapper/maven-wrapper.properties της εφαρμογής
     maven_version: "3.9.9"
     app_start_timeout: 300       # δευτερόλεπτα· σε γρήγορο μηχάνημα: -e app_start_timeout=60
 
@@ -111,9 +112,11 @@
           ansible.builtin.debug:
             msg: "Task '{{ ansible_failed_task.name }}' failed, trying to fix the maven wrapper checksum"
 
+        # Από το Maven Central, απ' όπου κατεβάζει και ο wrapper: κρατά όλες τις εκδόσεις
+        # (το downloads.apache.org κρατά μόνο τις πιο πρόσφατες).
         - name: Fetch the SHA-512 checksum for Maven {{ maven_version }}
           ansible.builtin.uri:
-            url: "https://downloads.apache.org/maven/maven-3/{{ maven_version }}/binaries/apache-maven-{{ maven_version }}-bin.zip.sha512"
+            url: "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/{{ maven_version }}/apache-maven-{{ maven_version }}-bin.zip.sha512"
             return_content: true
           register: maven_sha512
 

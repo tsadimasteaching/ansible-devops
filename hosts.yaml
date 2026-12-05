@@ -12,26 +12,22 @@ azurevms:
       ansible_host: devops-vm-1
 
 appservers:
-    hosts:
-      appserver-vm:
-        ansible_host: appserver
-      gcloud-app-server:
-        ansible_host: devops-gcloud
-      azure-db-server:
-          ansible_host: devops-azure
-      devops-1:
-        ansible_host: devops-vm-1
-      
+  hosts:
+    appserver-vm:
+      ansible_host: appserver
+    gcloud-app-server:
+      ansible_host: devops-gcloud
+    devops-1:
 
 frontservers:
-    hosts:
-      frontend-vm:
-        ansible_host: frontserver
+  hosts:
+    frontend-vm:
+      ansible_host: frontserver
 
 dbservers:
-    hosts:
-      dbserver-vm:
-          ansible_host: dbserver
-      azure-db-server:
-          ansible_host: devops-azure
-      devops-1:
+  hosts:
+    dbserver-vm:
+      ansible_host: dbserver
+    azure-db-server:
+      ansible_host: devops-azure
+    devops-1:

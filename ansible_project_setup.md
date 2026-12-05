@@ -16,12 +16,13 @@
 Στο μηχάνημα από το οποίο τρέχουμε το Ansible (ο **control node**):
 
 ```bash
-# Ubuntu / Debian
+# προτεινόμενο: τρέχουσα έκδοση, σε δικό της περιβάλλον Python
+sudo apt install pipx          # Ubuntu / Debian
+pipx install --include-deps ansible
+
+# εναλλακτικά από τη διανομή (παλιότερη έκδοση, π.χ. ansible-core 2.16 στο Ubuntu 24.04)
 sudo apt update
 sudo apt install ansible
-
-# εναλλακτικά με pip
-python3 -m pip install --user ansible
 
 ansible --version
 ```
@@ -97,8 +98,9 @@ allow_world_readable_tmpfiles = true
 # default python στους remote hosts (εναλλακτικά στο group_vars/all.yaml)
 interpreter_python = auto_silent
 
-# πιο ευανάγνωστο output
-stdout_callback = yaml
+# πιο ευανάγνωστο output (αποτελέσματα των tasks σε YAML αντί για JSON).
+# Το παλιό "stdout_callback = yaml" δεν δουλεύει πια: το callback αφαιρέθηκε από την community.general.
+callback_result_format = yaml
 
 # πόσοι hosts εκτελούνται παράλληλα
 forks = 10
@@ -144,7 +146,7 @@ ansible-config dump --only-changed
 
 * Το **`inventory_hostname`** (π.χ. `azure-db-server`) είναι ένα λογικό όνομα. Με αυτό το όνομα ψάχνει το Ansible το αρχείο `host_vars/<όνομα>.yaml` και αυτό δίνουμε στο `-l` / `--limit`.
 * Το **`ansible_host`** είναι **πού** θα συνδεθεί το SSH: μια IP, ένα DNS όνομα ή ένα alias του `~/.ssh/config`.
-* Ένας host μπορεί να ανήκει σε **περισσότερα από ένα groups**. Στο repo, για παράδειγμα, ο `azure-db-server` είναι και στο `appservers` και στο `dbservers`.
+* Ένας host μπορεί να ανήκει σε **περισσότερα από ένα groups**. Στο repo, για παράδειγμα, ο `devops-1` είναι και στο `appservers` και στο `dbservers`, γιατί τρέχει και την εφαρμογή και τη βάση.
 * Υπάρχουν πάντα δύο έμμεσα groups: το `all` (όλοι οι hosts) και το `ungrouped`.
 
 Το inventory του repo:
@@ -154,20 +156,27 @@ ansible-config dump --only-changed
 control:
   hosts:
     local-control:
-      ansible_connection: local     # εκτέλεση τοπικά, χωρίς SSH
+      ansible_connection: local
     control-vm:
       ansible_host: control
+
+azurevms:
+  hosts:
+    devops-1:
+      ansible_host: devops-vm-1
 
 appservers:
   hosts:
     appserver-vm:
       ansible_host: appserver
-    frontend-vm:
-      ansible_host: frontserver
     gcloud-app-server:
       ansible_host: devops-gcloud
-    azure-db-server:
-      ansible_host: devops-azure
+    devops-1:
+
+frontservers:
+  hosts:
+    frontend-vm:
+      ansible_host: frontserver
 
 dbservers:
   hosts:
@@ -175,6 +184,7 @@ dbservers:
       ansible_host: dbserver
     azure-db-server:
       ansible_host: devops-azure
+    devops-1:
 ```
 
 Εδώ όλα τα `ansible_host` είναι **aliases του `~/.ssh/config`** (Επιλογή Β παρακάτω).

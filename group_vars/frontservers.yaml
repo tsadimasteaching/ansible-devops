@@ -4,10 +4,10 @@
 
 frontend_repo_url: "https://github.com/gkoulis/ds-lab-2023-frontend.git"
 frontend_branch: main
-frontend_dir: "{{ ansible_user_dir }}/frontend"
+frontend_dir: "{{ ansible_facts['user_dir'] }}/frontend"
 frontend_site_dir: /var/www/vue              # εδώ αντιγράφεται το build (dist/)
-nvm_version: "0.39.7"
-node_version: "20.12.1"
+nvm_version: "0.41.0"
+node_version: "24.23.0"                     # Node.js 24 LTS (υποστήριξη έως 04/2028)
 
 # ο spring backend, όπως τον βλέπει το nginx του frontend server
 # (app_port: group_vars/all.yaml)

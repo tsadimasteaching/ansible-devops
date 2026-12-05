@@ -72,7 +72,7 @@
   <rect x="56" y="412" width="6" height="42" rx="2" fill="#d06a1c"/>
   <text x="72" y="429" class="file">gcloud-app-server.yaml</text>
   <text x="556" y="429" class="tag" fill="#d06a1c">ONLY HOST gcloud-app-server</text>
-  <text x="72" y="446" class="desc">db_host: 4.211.249.239  (the database is in another cloud)</text>
+  <text x="72" y="446" class="desc">db_host: &lt;public IP of the DB server&gt;  (the database is in another cloud)</text>
 
   <text x="36" y="476" class="dir">playbooks/</text>
 

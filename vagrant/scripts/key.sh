@@ -1,8 +1,8 @@
 #!/bin/bash
-if [ ! -f "/home/vagrant/.ssh/id_rsa" ]; then
-    ssh-keygen -t rsa -N "" -f /home/vagrant/.ssh/id_rsa
+if [ ! -f "/home/vagrant/.ssh/id_ed25519" ]; then
+    ssh-keygen -t ed25519 -N "" -f /home/vagrant/.ssh/id_ed25519
 fi
-cp /home/vagrant/.ssh/id_rsa.pub /vagrant/control.pub
+cp /home/vagrant/.ssh/id_ed25519.pub /vagrant/control.pub
 
 cat <<SSHEOF > /home/vagrant/.ssh/config
 Host *

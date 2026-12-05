@@ -3,14 +3,14 @@
 #
 # Εκτέλεση (από τη ρίζα του project):
 #   ansible-playbook -l appserver-vm playbooks/nginx.yaml
-#   ansible-playbook -l azure-db-server playbooks/nginx.yaml -e site_port=8081
+#   ansible-playbook -l gcloud-app-server playbooks/nginx.yaml -e site_port=8081
 #
 # Έλεγχος:
 #   curl http://<ip του host>/
 
 - name: Install nginx and deploy a static html site
   hosts: all
-  become: yes           # όλα τα tasks θέλουν root (apt, /etc/nginx, /var/www)
+  become: true          # όλα τα tasks θέλουν root (apt, /etc/nginx, /var/www)
 
   vars:
     site_name: hello
@@ -24,7 +24,7 @@
       ansible.builtin.apt:
         name: nginx
         state: present
-        update_cache: yes
+        update_cache: true
         cache_valid_time: 3600          # μην κάνεις apt update αν έγινε την τελευταία ώρα
 
     # ------------------------------------------------------------ html σελίδα
@@ -81,7 +81,7 @@
           ansible.builtin.service:
             name: nginx
             state: started
-            enabled: yes                # ξεκινά αυτόματα σε κάθε boot
+            enabled: true               # ξεκινά αυτόματα σε κάθε boot
       rescue:
         # Αν αποτύχει το start, δείξε το γιατί (συνήθως: η πόρτα είναι πιασμένη)
         - name: Collect nginx failure details
@@ -105,7 +105,7 @@
     - name: Check that the site responds
       ansible.builtin.uri:
         url: "http://localhost:{{ site_port }}/"
-        return_content: yes
+        return_content: true
       register: site_response
       failed_when: "'Hello from Ansible' not in site_response.content"
 
